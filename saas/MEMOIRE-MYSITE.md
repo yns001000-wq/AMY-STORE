@@ -138,3 +138,9 @@ Ce document est la mémoire complète du projet. Il est fait pour être ajouté 
 - Migration 0010 appliquée le 22/11 avec accord.
 - « Sans site » non affirmé (pas de vérification réelle) ; « Le plus choisi » remplacé par « Recommandé pour démarrer » (aucun abonné).
 - Fiche prospect : lien « A-t-elle déjà un site ? » (recherche Google + fiche Maps).
+
+## Offre de bienvenue 24 h (29/11/2026)
+- finOffre(cree_le) = max(1/12/2026 minuit, cree_le + 24 h) dans plans.ts ; utilisé par priceIdStripe (checkout), portail (config lancement/après), prixOffre, cron reconduction, statistiques.
+- Carte « Offre de bienvenue » (OffreBienvenue.tsx) en haut du tableau de bord (offre Gratuite, tant que la fenêtre est ouverte) ; compte à rebours personnel (CompteRebours fin=...).
+- Pas de prix barré (L112-1-1 : référence = prix le plus bas des 30 jours précédents) : « 29 € puis 35 € pour les nouveaux abonnés ».
+- CGV article 2 : clause « Offre de bienvenue ». Offres redessinées (cartes sobres, Pro en carte sombre).
