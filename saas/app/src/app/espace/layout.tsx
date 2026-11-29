@@ -19,9 +19,9 @@ export default async function EspaceLayout({ children }: { children: React.React
   if (session) {
     admin = estAdmin(session.user.email);
     try {
-      const { plan } = await profilEtPlan(session.user.id);
+      const { plan, profil } = await profilEtPlan(session.user.id);
       const cible = SUIVANTE[plan];
-      if (cible) { const P = PLANS[cible]; offre = { titre: `Passez à ${P.nom}`, texte: `${P.quotas.prospects.toLocaleString("fr-FR")} prospects par mois${P.quotas.sites_ia ? ` et ${P.quotas.sites_ia} sites sur mesure` : ""}. ${prixOffre(cible, "mensuel")} € par mois, sans engagement.` }; }
+      if (cible) { const P = PLANS[cible]; offre = { titre: `Passez à ${P.nom}`, texte: `${P.quotas.prospects.toLocaleString("fr-FR")} prospects par mois${P.quotas.sites_ia ? ` et ${P.quotas.sites_ia} sites sur mesure` : ""}. ${prixOffre(cible, "mensuel", new Date(), null, profil.cree_le as string | null)} € par mois, sans engagement.` }; }
     } catch { /* profil pas encore créé : pas d'encart */ }
   }
   return (

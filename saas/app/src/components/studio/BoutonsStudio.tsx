@@ -8,7 +8,7 @@ import { SitesSurMesure } from "./SitesSurMesure";
 export interface SiteResume { id: string; type: "express" | "ia"; maj_le: string }
 
 /** Création du site d'un prospect depuis sa fiche : maquette express (toutes offres) ou site sur mesure par l'IA (dès Pro). */
-export function BoutonsStudio({ prospectId, sites, ia, restants, famille, nom }: { prospectId: string; sites: SiteResume[]; ia: boolean; restants: number; famille?: string; nom?: string }) {
+export function BoutonsStudio({ prospectId, sites, ia, restants, famille, nom, creeLe }: { prospectId: string; sites: SiteResume[]; ia: boolean; restants: number; famille?: string; nom?: string; creeLe?: string | null }) {
   const router = useRouter();
   const [etat, setEtat] = useState<{ charge?: "express" | "ia"; erreur?: string }>({});
   const [precisions, setPrecisions] = useState("");
@@ -34,7 +34,7 @@ export function BoutonsStudio({ prospectId, sites, ia, restants, famille, nom }:
         <p className="note" style={{ margin: 0 }}>{restants} site{restants > 1 ? "s" : ""} sur mesure restant{restants > 1 ? "s" : ""} ce mois-ci. L&apos;IA vérifie d&apos;abord le vrai type d&apos;établissement, vous confirmez, puis elle rédige.</p>
       </> : null}
       <button type="button" className="btn bloc" onClick={() => creer("express")} disabled={!!etat.charge}><Zap aria-hidden />{etat.charge === "express" ? "Création…" : "Maquette express instantanée (free)"}</button>
-      {!ia && <SitesSurMesure famille={famille} nom={nom} />}
+      {!ia && <SitesSurMesure famille={famille} nom={nom} creeLe={creeLe} />}
       {etat.erreur && <p className="alerte" role="alert" style={{ margin: 0 }}>{etat.erreur}</p>}
     </div>
   );

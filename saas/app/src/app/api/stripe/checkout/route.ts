@@ -17,12 +17,12 @@ export async function POST(req: Request) {
   if (!form) return NextResponse.json({ erreur: "Requête invalide" }, { status: 400 });
   const plan = String(form.get("plan")), periode = String(form.get("periode")) as Periode;
   if (!["pro", "premium", "ultra"].includes(plan) || !["mensuel", "annuel"].includes(periode)) return NextResponse.json({ erreur: "Offre invalide" }, { status: 400 });
-  const price = priceIdStripe(plan as "pro" | "premium" | "ultra", periode);
-  if (!price) return NextResponse.json({ erreur: "Prix Stripe non configuré" }, { status: 500 });
-
   const admin = supabaseAdmin();
-  const { data: profil } = await admin.from("profils").select("stripe_customer_id, statut_utilisateur, cgu_acceptees_le").eq("id", session.user.id).single();
+  const { data: profil } = await admin.from("profils").select("stripe_customer_id, statut_utilisateur, cgu_acceptees_le, cree_le").eq("id", session.user.id).single();
   if (!profil?.cgu_acceptees_le) return NextResponse.redirect(new URL("/espace/bienvenue", SITE()), 303);
+  // Prix de lancement jusqu'au 1er décembre, ou pendant les 24 h qui suivent la création du compte (offre de bienvenue).
+  const price = priceIdStripe(plan as "pro" | "premium" | "ultra", periode, process.env, new Date(), profil.cree_le as string | null);
+  if (!price) return NextResponse.json({ erreur: "Prix Stripe non configuré" }, { status: 500 });
   // Particulier : l'accès immédiat pendant le délai de rétractation suppose sa demande expresse (C. conso. L221-25) ; le droit de rétractation reste ouvert, au prorata.
   if (profil.statut_utilisateur !== "professionnel" && form.get("renonciation") !== "oui") {
     return NextResponse.redirect(new URL("/espace/abonnement?erreur=renonciation", SITE()), 303);

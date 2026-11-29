@@ -1001,3 +1001,61 @@ details.comparatif[open]>summary .note{display:none}
   .secteurs li{flex:none}
   .hero .actions .btn{flex:1 1 100%;justify-content:center}
 }
+
+/* ===== Offres : design sobre (29/11/2026) ===== */
+.btn.noir{background:var(--encre);color:#fff;border-color:var(--encre);box-shadow:0 10px 24px -12px rgba(15,18,34,.55)}
+.btn.noir:hover{background:#000;transform:translateY(-1px)}
+/* Compte à rebours : chiffres nets, sans dégradé */
+.compte-rebours{background:var(--surface);border:1px solid var(--ligne);box-shadow:none;gap:.5rem}
+.cr-titre{display:block;font-size:.95rem;color:var(--texte)}
+.cr-titre b{color:var(--encre)}
+.cr-chiffres{margin:0;display:flex;align-items:baseline;justify-content:center;gap:.15rem;font-variant-numeric:tabular-nums}
+.cr-chiffres b{font:800 2rem/1 var(--titre);color:var(--encre);letter-spacing:-.02em;padding:.25rem .45rem;border-radius:10px;background:var(--surface-2)}
+.cr-chiffres i{font-style:normal;font-weight:600;color:var(--doux);margin:0 .45rem 0 .15rem;font-size:.85rem}
+.compte-rebours.compact{padding:.6rem .8rem;border-radius:14px}
+.compte-rebours.compact .cr-titre{font-size:.82rem}
+.compte-rebours.compact .cr-chiffres b{font-size:1.35rem;padding:.2rem .35rem}
+.offre-a-venir{margin:0 auto 1.2rem;max-width:46rem;text-align:center;padding:.85rem 1rem;border-radius:14px;border:1px solid var(--ligne);background:var(--surface-2);color:var(--texte)}
+.offres-barre{display:flex;justify-content:center;margin:0 0 1.2rem}
+/* Cartes d'offres */
+.offres-v2{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));align-items:stretch}
+.offre2{display:flex;flex-direction:column;gap:.55rem;padding:1.5rem 1.35rem;border-radius:20px;background:var(--surface);border:1px solid var(--ligne)}
+.offre2-tete{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.offre2-tete h3{margin:0;font-size:1.15rem;letter-spacing:-.01em}
+.offre2-badge{font:700 .7rem/1 var(--ui);letter-spacing:.06em;text-transform:uppercase;padding:.35rem .55rem;border-radius:999px;background:var(--encre);color:#fff}
+.offre2-pour{margin:0;color:var(--doux);font-size:.92rem}
+.offre2-prix{margin:.5rem 0 0;display:flex;align-items:flex-end;gap:.5rem}
+.offre2-prix b{font:800 3.2rem/0.9 var(--titre);letter-spacing:-.04em;color:var(--encre)}
+.offre2-prix span{font-size:.78rem;line-height:1.25;color:var(--doux);padding-bottom:.2rem}
+.offre2-sous{margin:0;font-size:.85rem;color:var(--doux)}
+.offre2-lancement{margin:0;font-size:.8rem;color:var(--texte);padding:.5rem .65rem;border-left:3px solid var(--orange);background:color-mix(in srgb,var(--orange) 7%,transparent);border-radius:0 8px 8px 0}
+.offre2-points{list-style:none;margin:.6rem 0 0;padding:.9rem 0 0;border-top:1px solid var(--ligne);display:grid;gap:.55rem}
+.offre2-points li{display:flex;gap:.55rem;align-items:flex-start;font-size:.92rem;color:var(--texte)}
+.offre2-points svg{flex:none;width:1rem;height:1rem;margin-top:.2rem;color:var(--encre)}
+.offre2-pied{margin-top:auto;padding-top:1rem}
+.offre2.avant{background:var(--encre);border-color:var(--encre);color:#e9ebf5;box-shadow:0 30px 60px -30px rgba(15,18,34,.6)}
+.offre2.avant h3,.offre2.avant .offre2-prix b{color:#fff}
+.offre2.avant .offre2-pour,.offre2.avant .offre2-sous,.offre2.avant .offre2-prix span{color:#a9aec6}
+.offre2.avant .offre2-badge{background:#fff;color:var(--encre)}
+.offre2.avant .offre2-points{border-top-color:rgba(255,255,255,.14)}
+.offre2.avant .offre2-points li{color:#e9ebf5}
+.offre2.avant .offre2-points svg{color:#fff}
+.offre2.avant .offre2-lancement{color:#e9ebf5;background:rgba(249,115,22,.14)}
+.offre2.avant .btn.noir{background:#fff;color:var(--encre);border-color:#fff}
+.offre2.avant .note,.offre2.avant .case span{color:#a9aec6}
+.offre2.avant .note a{color:#fff}
+@media (min-width:62rem){.offre2.avant{transform:translateY(-8px)}}
+/* Carte « Offre de bienvenue » du tableau de bord */
+.bienvenue-offre{display:grid;gap:1.2rem;align-items:center;margin-bottom:1.4rem;padding:1.4rem;border-radius:20px;background:var(--encre);color:#e9ebf5;grid-template-columns:minmax(0,1fr)}
+@media (min-width:52rem){.bienvenue-offre{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);padding:1.6rem 1.8rem}}
+.bienvenue-offre-sur{margin:0 0 .4rem;font:700 .72rem/1 var(--ui);letter-spacing:.08em;text-transform:uppercase;color:#fdba74}
+.bienvenue-offre h2{margin:0 0 .7rem;color:#fff;font-size:clamp(1.3rem,1rem + 1.2vw,1.75rem)}
+.bienvenue-offre ul{margin:0 0 .7rem;padding:0;list-style:none;display:grid;gap:.3rem}
+.bienvenue-offre li b{color:#fff}
+.bienvenue-offre-note{margin:0;font-size:.8rem;color:#a9aec6}
+.bienvenue-offre-action{display:grid;gap:.7rem}
+.bienvenue-offre .compte-rebours{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)}
+.bienvenue-offre .cr-titre,.bienvenue-offre .cr-titre b{color:#e9ebf5}
+.bienvenue-offre .cr-chiffres b{background:rgba(255,255,255,.1);color:#fff}
+.bienvenue-offre .cr-chiffres i{color:#a9aec6}
+.bienvenue-offre .btn.noir{background:#fff;color:var(--encre);border-color:#fff}

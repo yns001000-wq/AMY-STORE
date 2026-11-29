@@ -25,7 +25,7 @@ const OFFRES = [
  * Offre Gratuite : les sites sur mesure sont montrés, avec un cadenas. Un appui sur un site (ou son cadenas)
  * ouvre une fenêtre qui propose l'offre Pro ou Ultra. Rien n'est payé ici : le choix mène à « Mon abonnement ».
  */
-export function SitesSurMesure({ famille, nom }: { famille?: string | null; nom?: string | null }) {
+export function SitesSurMesure({ famille, nom, creeLe }: { famille?: string | null; nom?: string | null; creeLe?: string | null }) {
   const [choisi, setChoisi] = useState<(typeof MODELES)[number] | null>(null);
   const fenetre = useRef<HTMLDialogElement>(null);
   const modeles = famille ? [...MODELES].sort((a, b) => Number(b.famille === famille) - Number(a.famille === famille)) : MODELES;
@@ -72,7 +72,7 @@ export function SitesSurMesure({ famille, nom }: { famille?: string | null; nom?
                   <section key={o.id} className={`offre-mini${o.id === "pro" ? " avant" : ""}`} aria-labelledby={`mini-${o.id}`}>
                     <span className="offre-mini-badge">{o.badge}</span>
                     <h3 id={`mini-${o.id}`}>{P.nom}</h3>
-                    <p className="offre-mini-prix"><b>{prixOffre(o.id, "mensuel")} €</b> TTC / mois{enLancement() && <small className="prix-futur" style={{ display: "block" }}>Prix de lancement · {PRIX_APRES[o.id].mensuel} € dès le 1er décembre</small>}</p>
+                    <p className="offre-mini-prix"><b>{prixOffre(o.id, "mensuel", new Date(), null, creeLe)} €</b> TTC / mois{enLancement(new Date(), creeLe) && <small className="prix-futur" style={{ display: "block" }}>Prix de lancement · ensuite {PRIX_APRES[o.id].mensuel} € pour les nouveaux abonnés</small>}</p>
                     <ul>{o.points().map((t) => <li key={t}><Check aria-hidden />{t}</li>)}</ul>
                     <Link className={`btn bloc${o.id === "pro" ? " p" : ""}`} href={`/espace/abonnement?offre=${o.id}&depuis=sur-mesure`}>Choisir {P.nom}</Link>
                   </section>

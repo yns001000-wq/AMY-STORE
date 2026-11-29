@@ -2,9 +2,9 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CalendarClock, Check, Gift, Rocket, Sparkles } from "lucide-react";
 import { utilisateurConnecte } from "@/lib/supabase/serveur";
-import { etatLimites } from "@/lib/quotas";
+import { etatLimites, profilEtPlan } from "@/lib/quotas";
 import { PLANS } from "@/lib/plans";
-import { enLancement, PRIX_APRES, prixOffre } from "@/lib/lancement";
+import { enLancement, finOffre, PRIX_APRES, prixOffre } from "@/lib/lancement";
 import { CompteRebours } from "@/components/CompteRebours";
 import { argumentsOffre, estTypeLimite, libelleRemise, moisEnCours, OFFRE_SUIVANTE, prixParJour, prochaineRemiseAZero, titreLimite, type TypeLimite } from "@/lib/limites";
 
@@ -21,6 +21,7 @@ export default async function Limite({ searchParams }: { searchParams: Promise<R
   if (!session) redirect("/connexion?suite=/espace/limite");
   const q = await searchParams;
   const { plan, c, moisEpuise } = await etatLimites(session.user.id);
+  const creeLe = ((await profilEtPlan(session.user.id)).profil.cree_le as string) ?? null, fin = finOffre(creeLe);
   const type: TypeLimite = moisEpuise ? "mois" : estTypeLimite(q.type) ? q.type : "prospects";
   const mois = moisEnCours(), remise = libelleRemise(prochaineRemiseAZero());
   const suivante = OFFRE_SUIVANTE[plan];
@@ -55,8 +56,8 @@ export default async function Limite({ searchParams }: { searchParams: Promise<R
         <section className="carte limite-offre" aria-labelledby="titre-suite">
           <span className="offre-mini-badge">Pour continuer dès maintenant</span>
           <h2 id="titre-suite"><Rocket aria-hidden />Passez à {P.nom}</h2>
-          <p className="limite-prix"><b>{prixOffre(suivante, "mensuel")} €</b> TTC / mois · <span>{prixParJour(prixOffre(suivante, "mensuel"))}</span></p>
-          {enLancement() && <><CompteRebours compact /><p className="note" style={{ margin: 0 }}>Prix de lancement : {PRIX_APRES[suivante].mensuel} € par mois pour les nouveaux abonnés à partir du 1er décembre. En vous abonnant avant, vous gardez {prixOffre(suivante, "mensuel")} € tant que vous restez abonné.</p></>}
+          <p className="limite-prix"><b>{prixOffre(suivante, "mensuel", new Date(), null, creeLe)} €</b> TTC / mois · <span>{prixParJour(prixOffre(suivante, "mensuel", new Date(), null, creeLe))}</span></p>
+          {enLancement(new Date(), creeLe) && <><CompteRebours compact fin={fin.toISOString()} /><p className="note" style={{ margin: 0 }}>Prix de lancement : ensuite {PRIX_APRES[suivante].mensuel} € par mois pour les nouveaux abonnés. En vous abonnant avant la fin du compte à rebours, vous gardez {prixOffre(suivante, "mensuel", new Date(), null, creeLe)} € tant que vous restez abonné.</p></>}
           <ul>{args.map((a) => <li key={a}><Check aria-hidden />{a}</li>)}</ul>
           <Link className="btn p bloc grand" href={`/espace/abonnement?offre=${suivante}&depuis=limite`}>Passer à {P.nom}</Link>
           <p className="note" style={{ margin: 0, textAlign: "center" }}>Sans engagement, résiliable à tout moment. {suivante !== "ultra" && <Link href="/espace/abonnement">Voir toutes les offres</Link>}</p>

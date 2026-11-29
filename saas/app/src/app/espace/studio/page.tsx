@@ -30,7 +30,7 @@ const LIGNES: [string, (c: CapacitesStudio, q: { sites_ia: number; retouches_ia:
 export default async function ListeStudio() {
   const session = await utilisateurConnecte();
   if (!session) redirect("/connexion");
-  const [{ plan, quotas }, conso, { data: sites }] = await Promise.all([
+  const [{ plan, quotas, profil }, conso, { data: sites }] = await Promise.all([
     profilEtPlan(session.user.id), consommation(session.user.id),
     session.sb.from("sites").select("id, type, maj_le, prospect_id, donnees->>nom, donnees->>ville, donnees->>famille").order("maj_le", { ascending: false }).limit(200),
   ]);
@@ -58,7 +58,7 @@ export default async function ListeStudio() {
           })}
         </ul>
       )}
-      {!P.studio.effortIA && <div className="carte" style={{ marginTop: "1.6rem" }}><SitesSurMesure /></div>}
+      {!P.studio.effortIA && <div className="carte" style={{ marginTop: "1.6rem" }}><SitesSurMesure creeLe={(profil.cree_le as string) ?? null} /></div>}
       <div className="carte" style={{ marginTop: "1.6rem" }}>
         <div className="tableau-entete"><h2>La puissance du Studio selon l&apos;offre</h2><Link className="btn" href="/espace/abonnement">Changer d&apos;offre</Link></div>
         <div className="table-wrap">

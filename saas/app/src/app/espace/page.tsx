@@ -15,6 +15,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { BadgeScore, InfoScore } from "@/components/BadgeScore";
 import { scoreProspect } from "@/lib/score";
 import { ListeDemarrage } from "@/components/ListeDemarrage";
+import { OffreBienvenue } from "@/components/OffreBienvenue";
 import { MODULES } from "@/lib/academie/cours";
 
 const LECONS_DEMARRER = MODULES.find((m) => m.id === "demarrer")!.lecons.map((l) => l.id);
@@ -64,6 +65,7 @@ export default async function Espace({ searchParams }: { searchParams: Promise<R
       </div>
       <BandeauLimite userId={session.user.id} />
       {q.abonnement === "ok" && <p className="alerte ok" role="status">Merci ! Votre abonnement est en cours d&apos;activation : il apparaît ici dans quelques secondes.</p>}
+      {plan === "gratuit" && <OffreBienvenue creeLe={(profil.cree_le as string) ?? null} />}
       {faits < pas.length && <ListeDemarrage pas={pas} />}
       {ignores > 0 && <p className="alerte">Votre offre couvre {P.departements} département(s) : {ignores} département(s) choisi(s) ne sont pas utilisés.&nbsp;<Link href="/espace/abonnement">Élargir ma zone</Link></p>}
 

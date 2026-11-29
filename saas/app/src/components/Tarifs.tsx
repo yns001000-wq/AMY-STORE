@@ -1,33 +1,31 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { Check, Minus, Star } from "lucide-react";
+import { Check, Minus } from "lucide-react";
 import { ORDRE_PLANS, PLANS, type Periode, type PlanId } from "@/lib/plans";
 import { premierPaiementRemise } from "@/lib/parrainage";
 import { prixParJour } from "@/lib/limites";
-import { enLancement, PRIX_APRES, prixOffre } from "@/lib/lancement";
+import { enLancement, finOffre, FIN_LANCEMENT, PRIX_APRES, prixOffre } from "@/lib/lancement";
 import { CompteRebours } from "./CompteRebours";
 import { useInvitation } from "./BandeauParrainage";
 
 const fmt = (n: number) => n.toLocaleString("fr-FR");
 
-/** Une seule source pour la grille et le tableau comparatif : tout vient de lib/plans.ts (ce que le code autorise vraiment). */
-function lignesOffre(id: PlanId): [boolean, string][] {
-  const p = PLANS[id];
-  return [
-    [true, Number.isFinite(p.departements) ? `${p.departements} département${p.departements > 1 ? "s" : ""}` : "France entière"],
-    [true, `${fmt(p.quotas.prospects)} prospects par mois`],
-    [true, `${fmt(p.quotas.messages_ia)} messages rédigés par l'IA par mois`],
-    [true, id === "gratuit" ? `${p.studio.sitesMax} maquettes express (modèles prêts, sans IA)` : `Maquettes express : ${fmt(p.studio.sitesMax)} conservées`],
-    [p.quotas.sites_ia > 0, p.quotas.sites_ia ? `${p.quotas.sites_ia} sites sur mesure par l'IA par mois, ${p.quotas.retouches_ia} retouches` : "0 site sur mesure par l'IA (dès l'offre Pro)"],
-    [p.studio.publications > 0, p.studio.publications ? `Mise en ligne : ${fmt(p.studio.publications)} sites en même temps, nom de domaine du client` : "Mise en ligne des sites (dès l'offre Pro)"],
-    [true, "Pipeline, rappels et carte"],
-    [true, p.academie === "complete" ? "Académie complète (7 modules)" : "Académie : modules Démarrer et Prospecter"],
-    [p.export, "Export CSV"],
-    [p.facturation, "Devis, factures et suivi des encaissements"],
-    ...(p.utilisateurs > 1 ? [[true, `${p.utilisateurs} utilisateurs`] as [boolean, string]] : []),
-    ...(p.studio.marqueBlanche ? [[true, "Marque blanche (aucune mention MySite)"] as [boolean, string]] : []),
-  ];
+/** Les 5 points qui distinguent chaque offre (tout vient de lib/plans.ts ; le détail complet est dans le tableau comparatif). */
+const POUR_QUI: Record<PlanId, string> = {
+  gratuit: "Pour essayer la méthode",
+  pro: "Pour décrocher ses premiers clients",
+  premium: "Pour vendre chaque semaine",
+  ultra: "Pour les agences",
+};
+function pointsCles(id: PlanId): string[] {
+  const p = PLANS[id], q = p.quotas, s = p.studio;
+  const zone = Number.isFinite(p.departements) ? `${p.departements} département${p.departements > 1 ? "s" : ""}` : "France entière";
+  const base = [`${fmt(q.prospects)} entreprises par mois · ${zone}`, `${fmt(q.messages_ia)} messages rédigés par l'IA par mois`];
+  if (id === "gratuit") return [...base, `${s.sitesMax} maquettes express`, "Carte, suivi et score de priorité", "Académie : 2 modules"];
+  if (id === "pro") return [...base, `${q.sites_ia} sites sur mesure par l'IA par mois`, "Mise en ligne en un clic, nom de domaine du client", "Académie complète et export CSV"];
+  if (id === "premium") return [...base, `${q.sites_ia} sites sur mesure par l'IA par mois`, "Devis, factures et suivi des encaissements", `Photos du client, polices, ${s.publications} sites en ligne`];
+  return [...base, `${q.sites_ia} sites sur mesure par l'IA par mois`, "Marque blanche : aucune mention MySite", `${p.utilisateurs} utilisateurs, ${fmt(s.publications)} sites en ligne`];
 }
 
 /** Tableau comparatif : une ligne par fonctionnalité, une colonne par offre. */
@@ -74,8 +72,8 @@ function Comparatif() {
 }
 
 /** Bouton de chaque offre : lien d'inscription (site public) ou formulaire de paiement Stripe (espace connecté). */
-function Action({ id, periode, mode, particulier, abonne, refCode, remise }: { id: PlanId; periode: Periode; mode: "inscription" | "abonnement"; particulier?: boolean; abonne?: boolean; refCode?: string; remise?: boolean }) {
-  const p = PLANS[id].misEnAvant ? " p" : "";
+function Action({ id, periode, mode, particulier, abonne, refCode, remise, enAvant }: { id: PlanId; periode: Periode; mode: "inscription" | "abonnement"; particulier?: boolean; abonne?: boolean; refCode?: string; remise?: boolean; enAvant?: boolean }) {
+  const p = enAvant ? " noir" : "";
   if (mode === "inscription") return <Link className={`btn bloc${p}`} href={`/connexion?mode=inscription${id === "gratuit" ? "" : `&offre=${id}`}${refCode ? `&ref=${encodeURIComponent(refCode)}` : ""}`}>{id === "gratuit" ? "Commencer gratuitement" : `Choisir ${PLANS[id].nom}`}</Link>;
   if (id === "gratuit" || abonne) return null;
   return (
@@ -91,46 +89,50 @@ function Action({ id, periode, mode, particulier, abonne, refCode, remise }: { i
   );
 }
 
-/** Grille des offres, avec bascule mensuel/annuel. */
-export function Tarifs({ mode, planActuel, particulier, abonne, voulue, remise }: { mode: "inscription" | "abonnement"; planActuel?: PlanId; particulier?: boolean; abonne?: boolean; voulue?: PlanId | null; remise?: boolean }) {
+/** Grille des offres, avec bascule mensuel/annuel. `creeLe` : date de création du compte (offre de bienvenue de 24 h). */
+export function Tarifs({ mode, planActuel, particulier, abonne, voulue, remise, creeLe }: { mode: "inscription" | "abonnement"; planActuel?: PlanId; particulier?: boolean; abonne?: boolean; voulue?: PlanId | null; remise?: boolean; creeLe?: string | null }) {
   const [periode, setPeriode] = useState<Periode>("mensuel");
   // -20 % sur le 1er paiement : filleul connecté et éligible (vérifié par le serveur), ou visiteur arrivé par un lien de parrainage.
   const invite = useInvitation();
   const avecRemise = mode === "abonnement" ? !!remise : !!invite;
-  const lancement = enLancement();
+  const lancement = enLancement(new Date(), creeLe);
+  const fin = finOffre(creeLe);
+  // Après le 1er décembre, un visiteur pas encore inscrit voit les prix normaux et l'offre de bienvenue qui l'attend.
+  const bienvenueAVenir = mode === "inscription" && !enLancement();
   return (
     <>
-      <CompteRebours />
-      <div style={{ display: "flex" }}>
+      {mode === "abonnement" && fin.getTime() > FIN_LANCEMENT.getTime() ? <CompteRebours fin={fin.toISOString()} /> : <CompteRebours />}
+      {bienvenueAVenir && <p className="offre-a-venir"><b>Offre de bienvenue :</b> créez votre compte gratuit, puis vous avez 24 h pour vous abonner au prix de lancement (Pro à 29 € au lieu de {PRIX_APRES.pro.mensuel} € par mois), garanti tant que vous restez abonné.</p>}
+      <div className="offres-barre">
         <div className="bascule" role="group" aria-label="Période de facturation">
           <button type="button" aria-pressed={periode === "mensuel"} onClick={() => setPeriode("mensuel")}>Mensuel</button>
           <button type="button" aria-pressed={periode === "annuel"} onClick={() => setPeriode("annuel")}>Annuel <span className="remise">2 mois offerts</span></button>
         </div>
       </div>
-      <div className="offres">
+      <div className="offres offres-v2">
         {ORDRE_PLANS.map((id) => {
           const p0 = PLANS[id];
-          // Prix du moment : lancement jusqu'au 30/11, nouveaux prix ensuite (voir lib/lancement.ts).
-          const p = { ...p0, prixMensuel: prixOffre(id, "mensuel"), prixAnnuel: prixOffre(id, "annuel") };
+          // Prix du moment pour ce compte : lancement (ou bienvenue 24 h), sinon nouveaux prix (voir lib/lancement.ts).
+          const p = { ...p0, prixMensuel: prixOffre(id, "mensuel", new Date(), null, creeLe), prixAnnuel: prixOffre(id, "annuel", new Date(), null, creeLe) };
           const annuel = periode === "annuel" && p.prixAnnuel > 0;
           const prix = annuel ? Math.round((p.prixAnnuel / 12) * 100) / 100 : p.prixMensuel;
-          const lignes = lignesOffre(id);
+          const enAvant = voulue ? voulue === id : !!p.misEnAvant;
           return (
-            <article key={id} className={`carte offre${(voulue ? voulue === id : p.misEnAvant) ? " avant" : ""}`} aria-labelledby={`offre-${id}`}>
-              {voulue === id ? <span className="badge"><Star aria-hidden />Votre choix</span> : !voulue && p.misEnAvant && <span className="badge"><Star aria-hidden />Recommandé pour démarrer</span>}
-              <h3 id={`offre-${id}`}>{p.nom}</h3>
-              <p className="accroche">{p.accroche}</p>
-              <p className="prix"><b>{prix.toLocaleString("fr-FR", annuel ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : {})} €</b><span>{annuel ? "/mois" : "TTC / mois"}</span></p>
+            <article key={id} className={`offre2${enAvant ? " avant" : ""}`} aria-labelledby={`offre-${id}`}>
+              <div className="offre2-tete">
+                <h3 id={`offre-${id}`}>{p.nom}</h3>
+                {voulue === id ? <span className="offre2-badge">Votre choix</span> : !voulue && p.misEnAvant && <span className="offre2-badge">Recommandé</span>}
+              </div>
+              <p className="offre2-pour">{POUR_QUI[id]}</p>
+              <p className="offre2-prix"><b>{prix.toLocaleString("fr-FR", annuel ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : {})}</b><span>€ TTC<br />par mois</span></p>
               {avecRemise && p.prixMensuel > 0 ? (() => {
                 const plein = annuel ? p.prixAnnuel : p.prixMensuel, reduit = premierPaiementRemise(plein);
                 const f2 = (n: number) => n.toLocaleString("fr-FR", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 });
-                return <p className="sous-prix">1er paiement : <span className="prix-barre" style={{ display: "inline" }}><s>{f2(plein)} €</s><em>{f2(reduit)} €</em></span> (-20 %), puis <b style={{ whiteSpace: "nowrap" }}>{f2(plein)} €{annuel ? "/an" : "/mois"}</b></p>;
-              })() : <p className="sous-prix">{annuel ? <>payé <b>{fmt(p.prixAnnuel)} €</b> TTC une fois par an</> : p.prixAnnuel ? `sans engagement · ${prixParJour(p.prixMensuel)}` : "pour toujours"}</p>}
-              {lancement && id !== "gratuit" && <p className="prix-futur">Prix de lancement · {annuel ? `${PRIX_APRES[id].annuel.toLocaleString("fr-FR")} €/an` : `${PRIX_APRES[id].mensuel} €/mois`} à partir du 1er décembre</p>}
-              <ul className="inclus">
-                {lignes.map(([oui, t]) => <li key={t} className={oui ? "" : "non"}>{oui ? <Check aria-hidden /> : <Minus aria-hidden />}<span>{t}</span></li>)}
-              </ul>
-              <div className="pied-offre">{planActuel === id ? <span className="badge-offre">Votre offre actuelle</span> : <Action id={id} periode={periode} mode={mode} particulier={particulier} abonne={abonne} refCode={invite?.code} remise={mode === "abonnement" && !!remise} />}</div>
+                return <p className="offre2-sous">Parrainage : 1er paiement à <b>{f2(reduit)} €</b> (-20 %), puis {f2(plein)} €{annuel ? "/an" : "/mois"}</p>;
+              })() : <p className="offre2-sous">{annuel ? <>soit {fmt(p.prixAnnuel)} € payés une fois par an</> : p.prixAnnuel ? `Sans engagement · ${prixParJour(p.prixMensuel)}` : "Gratuit, sans limite de durée"}</p>}
+              {lancement && id !== "gratuit" && <p className="offre2-lancement">Prix de lancement, garanti tant que vous restez abonné. Ensuite : {annuel ? `${fmt(PRIX_APRES[id].annuel)} €/an` : `${PRIX_APRES[id].mensuel} €/mois`} pour les nouveaux abonnés.</p>}
+              <ul className="offre2-points">{pointsCles(id).map((t) => <li key={t}><Check aria-hidden /><span>{t}</span></li>)}</ul>
+              <div className="offre2-pied">{planActuel === id ? <span className="badge-offre">Votre offre actuelle</span> : <Action id={id} periode={periode} mode={mode} particulier={particulier} abonne={abonne} refCode={invite?.code} remise={mode === "abonnement" && !!remise} enAvant={enAvant} />}</div>
             </article>
           );
         })}

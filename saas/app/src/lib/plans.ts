@@ -123,14 +123,26 @@ export function economieAnnuelle(plan: PlanId): number {
 /** Fin des prix de lancement (voir lancement.ts) : ensuite, les nouveaux abonnés paient les nouveaux prix (identifiants _APRES). */
 export const FIN_LANCEMENT = new Date("2026-12-01T00:00:00+01:00");
 
+/** Offre de bienvenue : 24 h après la création du compte, le prix de lancement reste accessible à ce compte (même après le 1er décembre). */
+export const DUREE_BIENVENUE_MS = 24 * 3600 * 1000;
+
+/**
+ * Fin du prix de lancement pour un compte : le 1er décembre 2026 à minuit, ou 24 h après sa création si c'est plus tard.
+ * Calculée sur le serveur à partir de la date de création enregistrée : elle ne peut pas être remise à zéro.
+ */
+export function finOffre(creeLe?: Date | string | null): Date {
+  const t = creeLe ? new Date(creeLe).getTime() : NaN;
+  return Number.isFinite(t) ? new Date(Math.max(FIN_LANCEMENT.getTime(), t + DUREE_BIENVENUE_MS)) : FIN_LANCEMENT;
+}
+
 /** Stripe en mode réel (clé « sk_live ») : les identifiants réels sont rangés à part, avec le suffixe _LIVE, pour un passage sans coupure. */
 export const stripeReel = (env: Record<string, string | undefined> = process.env) => /^(sk|rk)_live_/.test(env.STRIPE_SECRET_KEY ?? ""); // clé secrète ou restreinte
 
 /** Correspondance offre/période vers identifiant de prix Stripe (configuré dans l'environnement ; _LIVE en mode réel). */
-export function priceIdStripe(plan: Exclude<PlanId, "gratuit">, periode: Periode, env: Record<string, string | undefined> = process.env, maintenant = new Date()): string | undefined {
+export function priceIdStripe(plan: Exclude<PlanId, "gratuit">, periode: Periode, env: Record<string, string | undefined> = process.env, maintenant = new Date(), creeLe?: Date | string | null): string | undefined {
   const base = `STRIPE_PRICE_${plan.toUpperCase()}_${periode.toUpperCase()}${stripeReel(env) ? "_LIVE" : ""}`;
-  // Après le lancement : prix nouveaux pour les nouveaux abonnés (les abonnements existants gardent leur prix chez Stripe).
-  if (maintenant.getTime() >= FIN_LANCEMENT.getTime() && env[`${base}_APRES`]) return env[`${base}_APRES`];
+  // Après le lancement (et après les 24 h de bienvenue du compte) : nouveaux prix (les abonnements existants gardent leur prix chez Stripe).
+  if (maintenant.getTime() >= finOffre(creeLe).getTime() && env[`${base}_APRES`]) return env[`${base}_APRES`];
   return env[base];
 }
 
