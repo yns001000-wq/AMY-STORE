@@ -4,9 +4,13 @@ import { Tarifs } from "@/components/Tarifs";
 import { DemoCodePostal } from "@/components/DemoCodePostal";
 import { Captures } from "@/components/Captures";
 import { Temoignages } from "@/components/Temoignages";
+import { Confiance } from "@/components/Confiance";
 import { Provenance } from "@/components/Provenance";
 import { PLANS } from "@/lib/plans";
 import { prixOffre } from "@/lib/lancement";
+
+/** Les avis publiés sont relus toutes les 10 minutes (page statique régénérée). */
+export const revalidate = 600;
 
 const ETAPES = [
   { ico: Search, coul: "p-violet", t: "Trouvez", d: "Indiquez votre zone : MySite liste les petites entreprises indépendantes autour de vous, et vous les réserve." },
@@ -62,6 +66,8 @@ export default function Accueil() {
           <div className="hero-demo"><span className="demo-badge">Essayez sans inscription</span><h2 className="demo-titre">Combien d&apos;entreprises à démarcher près de chez vous ?</h2><DemoCodePostal /></div>
         </div>
       </section>
+
+      <section className="conteneur"><Confiance /></section>
 
       <section className="conteneur" aria-label="Secteurs disponibles">
         <ul className="secteurs">{SECTEURS.map(([Ico, t]) => <li key={t}><Ico aria-hidden />{t}</li>)}</ul>

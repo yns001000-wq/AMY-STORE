@@ -16,6 +16,8 @@ import { BadgeScore, InfoScore } from "@/components/BadgeScore";
 import { scoreProspect } from "@/lib/score";
 import { ListeDemarrage } from "@/components/ListeDemarrage";
 import { OffreBienvenue } from "@/components/OffreBienvenue";
+import { CarteParrainage } from "@/components/CarteParrainage";
+import { FormulaireAvis } from "@/components/FormulaireAvis";
 import { MODULES } from "@/lib/academie/cours";
 
 const LECONS_DEMARRER = MODULES.find((m) => m.id === "demarrer")!.lecons.map((l) => l.id);
@@ -54,6 +56,8 @@ export default async function Espace({ searchParams }: { searchParams: Promise<R
   ]);
   const pas = premiersPas({ prospects: prospects?.length ?? 0, messages: (total ?? []).reduce((n, l) => n + (l.messages_ia ?? 0), 0), sites: nbSites ?? 0, lecons: nbLecons ?? 0, leconsDemarrer: LECONS_DEMARRER.length, premierProspect: avecScore[avecScore.length - 1]?.id });
   const faits = pas.filter((x) => x.fait).length;
+  // Demande d'avis : après la première maquette, tant que la personne n'en a pas laissé.
+  const { data: monAvis, error: errAvis } = (nbSites ?? 0) > 0 ? await admin.from("avis").select("id").eq("user_id", session.user.id).maybeSingle() : { data: { id: "-" }, error: null };
   return (
     <>
       <div className="barre-haut">
@@ -69,6 +73,7 @@ export default async function Espace({ searchParams }: { searchParams: Promise<R
       {faits < pas.length && <ListeDemarrage pas={pas} />}
       {ignores > 0 && <p className="alerte">Votre offre couvre {P.departements} département(s) : {ignores} département(s) choisi(s) ne sont pas utilisés.&nbsp;<Link href="/espace/abonnement">Élargir ma zone</Link></p>}
 
+      {(nbSites ?? 0) > 0 && <div style={{ marginBottom: "1.4rem" }}><CarteParrainage moment="maquette" gratuit={plan === "gratuit"} /></div>}
       <section className="stats" aria-label="Consommation du mois">
         {STATS.map(([t, lib, Ico, coul]) => {
           const max = quotas[t], v = conso[t], pct = max ? Math.min(100, (v / max) * 100) : 100;
@@ -125,6 +130,7 @@ export default async function Espace({ searchParams }: { searchParams: Promise<R
         )}
         <p className="note" style={{ marginTop: "1rem", marginBottom: 0 }}>Source : base Sirene (INSEE), registre public. Les entreprises opposées à l&apos;usage commercial de leurs données sont exclues. Respectez immédiatement toute demande « STOP ».</p>
       </section>
+      {(nbSites ?? 0) > 0 && !monAvis && !errAvis && <div style={{ marginTop: "1.4rem" }}><FormulaireAvis prenom={(profil.prenom as string) || null} /></div>}
     </>
   );
 }

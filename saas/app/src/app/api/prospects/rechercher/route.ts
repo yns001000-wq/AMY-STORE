@@ -5,6 +5,7 @@ import { consommation, consommer, etatLimites, profilEtPlan, reponseLimite } fro
 import { departementsAutorises, limite } from "@/lib/plans";
 import { secteurParId } from "@/lib/secteurs";
 import { chercherProspects } from "@/lib/sourcing";
+import { scoreProspect } from "@/lib/score";
 
 /** Ajoute de nouveaux prospects dans l'espace de l'utilisateur, dans la limite de son offre. */
 export async function POST() {
@@ -57,14 +58,16 @@ export async function POST() {
     date_creation: p.date_creation, tranche_effectif: p.tranche_effectif,
     journal: [{ d: new Date().toISOString().slice(0, 10), t: "Trouvé dans la base Sirene (registre public)" }],
   }));
-  let { error } = await admin.from("prospects").insert(lignes);
+  let { data: inseres, error } = await admin.from("prospects").insert(lignes).select("id, naf, indices, telephone, date_creation, tranche_effectif");
   // Migration 0010 pas encore appliquée (colonnes du score absentes) : on enregistre sans elles plutôt que d'échouer.
   if (error && /date_creation|tranche_effectif/.test(error.message ?? "")) {
-    ({ error } = await admin.from("prospects").insert(lignes.map(({ date_creation: _d, tranche_effectif: _t, ...reste }) => reste)));
+    ({ data: inseres, error } = await admin.from("prospects").insert(lignes.map(({ date_creation: _d, tranche_effectif: _t, ...reste }) => reste)).select("id, naf, indices, telephone"));
   }
   if (error) {
     await admin.from("attributions").delete().in("siret", reserves.map((p) => p.siret)).eq("user_id", uid);
     return NextResponse.json({ erreur: "Enregistrement impossible" }, { status: 500 });
   }
-  return NextResponse.json({ ajoutes: reserves.length });
+  // L'entreprise la plus prometteuse du lot : après la toute première recherche, l'appli l'ouvre directement (étape « maquette »).
+  const meilleur = [...(inseres ?? [])].sort((a, b) => scoreProspect(b) - scoreProspect(a))[0]?.id ?? null;
+  return NextResponse.json({ ajoutes: reserves.length, meilleur });
 }

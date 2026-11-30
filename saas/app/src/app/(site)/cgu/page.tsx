@@ -86,6 +86,9 @@ export default function Cgu() {
         <li>supprimer ces données à la fin du service (après l&apos;export que vous pouvez réaliser à tout moment).</li>
       </ul>
 
+      <h2 id="avis">10 bis. Avis des utilisateurs</h2>
+      <p>Un utilisateur peut laisser un avis depuis son espace, après avoir créé sa première maquette. L&apos;avis n&apos;est publié sur le site que si son auteur l&apos;a accepté, avec le nom qu&apos;il a choisi, son département et la date de publication. Les avis sont contrôlés avant publication : seuls les contenus illicites, injurieux, hors sujet ou contenant des données personnelles de tiers sont écartés, jamais en fonction de la note. Aucun avis n&apos;est rémunéré, sollicité contre un avantage ou modifié. L&apos;auteur peut demander à tout moment le retrait de son avis.</p>
+
       <h2>11. Responsabilité</h2>
       <p>MySite ne garantit aucun résultat commercial ni aucun revenu.</p>
       <p>Pour les utilisateurs professionnels, la responsabilité de MySite est limitée aux dommages directs et plafonnée au montant payé au titre des 12 derniers mois.</p>

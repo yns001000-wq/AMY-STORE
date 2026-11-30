@@ -1106,3 +1106,56 @@ details.comparatif[open]>summary .note{display:none}
 .abo-toutes>summary{cursor:pointer;list-style:none;text-align:center;padding:1rem;border:1px dashed var(--ligne);border-radius:14px;font-weight:700;color:var(--encre)}
 .abo-toutes>summary::-webkit-details-marker{display:none}
 .abo-toutes[open]>summary{margin-bottom:1.2rem}
+
+/* ===== Configuration courte (30/11/2026) ===== */
+.accueil-config legend{font-weight:600;margin-bottom:.5rem;color:var(--encre)}
+.metiers{display:flex;flex-wrap:wrap;gap:.5rem}
+.metiers legend{width:100%}
+.metiers label{position:relative}
+.metiers input{position:absolute;opacity:0;pointer-events:none}
+.metiers span{display:inline-block;padding:.6rem .9rem;border:1px solid var(--ligne);border-radius:999px;background:var(--surface);font-weight:600;font-size:.92rem;color:var(--encre);cursor:pointer}
+.metiers input:checked+span{background:var(--encre);border-color:var(--encre);color:#fff}
+.metiers input:focus-visible+span{outline:2px solid var(--violet);outline-offset:2px}
+.statut-ligne{display:flex;flex-wrap:wrap;gap:.5rem 1.2rem}
+.statut-ligne legend{width:100%}
+.statut-ligne label{display:flex;align-items:center;gap:.45rem;font-size:.95rem}
+.declic{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.8rem 1.2rem;margin:0 0 1.2rem;padding:1rem 1.2rem;border-radius:16px;background:color-mix(in srgb,var(--vert) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--vert) 35%,var(--ligne));color:var(--encre)}
+.declic>div{flex:1 1 20rem}
+.studio-en-avant{border-radius:20px;box-shadow:0 0 0 3px color-mix(in srgb,var(--vert) 45%,transparent);scroll-margin-top:1rem}
+#studio{scroll-margin-top:1rem}
+
+/* ===== Confiance + page TikTok (30/11/2026) ===== */
+.confiance{list-style:none;margin:0 auto 1.6rem;padding:.9rem 1rem;display:grid;gap:.8rem 1.4rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,12.5rem),1fr));border-top:1px solid var(--ligne);border-bottom:1px solid var(--ligne)}
+.confiance li{display:flex;align-items:center;gap:.6rem;justify-content:center}
+.confiance svg{flex:none;width:1.15rem;height:1.15rem;color:var(--encre)}
+.confiance b{display:block;font-size:.88rem;color:var(--encre);line-height:1.2}
+.confiance small{display:block;font-size:.78rem;color:var(--doux)}
+@media (max-width:40rem){.confiance{grid-template-columns:1fr 1fr;padding:.8rem 0}.confiance li{justify-content:flex-start}}
+.tt{padding:clamp(1.5rem,5vw,3.5rem) 0 1rem}
+.tt-grille{display:grid;gap:1.6rem;align-items:center;grid-template-columns:minmax(0,1fr)}
+@media (min-width:56rem){.tt-grille{grid-template-columns:minmax(0,1.1fr) 18rem}}
+.tt-sur{margin:0 0 .5rem;font-weight:700;color:var(--violet)}
+.tt h1{font-size:clamp(2rem,1.3rem + 3vw,3.2rem);margin:0 0 1rem}
+.tt-points{list-style:none;margin:0 0 1.2rem;padding:0;display:grid;gap:.5rem}
+.tt-points li{display:flex;gap:.55rem;align-items:center;font-size:1.05rem;color:var(--encre);font-weight:600}
+.tt-points svg{width:1.1rem;height:1.1rem;color:var(--ok);flex:none}
+.tt-video{justify-self:center;width:min(100%,18rem)}
+.tt-demo{margin:2rem auto 1.6rem;max-width:40rem}
+
+/* ===== Avis (30/11/2026) ===== */
+.avis-form{position:relative;display:grid;gap:.7rem;max-width:40rem}
+.avis-form h2{font-size:1.15rem;margin:0}
+.avis-etoiles{display:flex;gap:.2rem}
+.avis-etoiles button{background:none;border:0;padding:.15rem;cursor:pointer;color:var(--ligne)}
+.avis-etoiles button svg{width:1.8rem;height:1.8rem}
+.avis-etoiles button.pleine{color:#f5a524}
+.avis-etoiles button.pleine svg{fill:#f5a524}
+.avis-liste{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr))}
+.avis{margin:0;padding:1.2rem 1.3rem;border-radius:18px;border:1px solid var(--ligne);background:var(--surface);display:grid;gap:.5rem;align-content:start}
+.avis-note{margin:0;display:flex;gap:.1rem}
+.avis-note svg{width:1rem;height:1rem;color:var(--ligne)}
+.avis-note svg.pleine{color:#f5a524;fill:#f5a524}
+.avis blockquote{margin:0;font-size:1rem;line-height:1.55;color:var(--encre)}
+.avis figcaption{font-size:.82rem;color:var(--doux)}
+.avis-mention{margin:1rem auto 0;max-width:46rem;text-align:center;font-size:.75rem;color:var(--doux)}
+.moderation-avis{list-style:none;margin:0;padding:0;display:grid;gap:.7rem}

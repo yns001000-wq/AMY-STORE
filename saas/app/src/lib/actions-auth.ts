@@ -35,7 +35,9 @@ export async function sInscrire(form: FormData) {
   if (error) redirect(`/connexion?${retour}&erreur=inscription`);
   // Confirmation d'e-mail désactivée dans Supabase (21/11/2026) : la session est ouverte tout de suite, on entre dans l'appli.
   // Si la confirmation est réactivée un jour, Supabase ne renvoie pas de session et on affiche « vérifiez votre boîte mail ».
-  if (data.session) redirect("/espace/bienvenue");
+  // Code postal tapé dans la démo de l'accueil : il préremplit le département à l'étape suivante.
+  const cp = String(form.get("cp") ?? "");
+  if (data.session) redirect(/^\d{5}$/.test(cp) ? `/espace/bienvenue?cp=${cp}` : "/espace/bienvenue");
   redirect("/connexion?verifier=1");
 }
 

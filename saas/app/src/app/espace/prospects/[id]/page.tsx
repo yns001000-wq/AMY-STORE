@@ -14,8 +14,9 @@ import { familleDepuisMetier } from "@/lib/studio";
 
 export const metadata = { title: "Fiche prospect" };
 
-export default async function FicheProspect({ params }: { params: Promise<{ id: string }> }) {
+export default async function FicheProspect({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
   const { id } = await params;
+  const premiere = (await searchParams).premiere === "1";
   const session = await utilisateurConnecte();
   if (!session) redirect("/connexion");
   // RLS : la requête ne renvoie rien si le prospect appartient à un autre utilisateur.
@@ -35,7 +36,7 @@ export default async function FicheProspect({ params }: { params: Promise<{ id: 
         <div><p className="note" style={{ margin: "0 0 .3rem" }}>{p.metier} · {p.ville} {p.code_postal}</p><h1>{p.nom}</h1></div>
         <span className="statut" style={{ color: e.couleur, background: `color-mix(in srgb, ${e.couleur} 14%, transparent)`, fontSize: ".9rem" }}>{e.nom}</span>
       </div>
-      <BandeauLimite userId={session.user.id} />
+      {!premiere && <BandeauLimite userId={session.user.id} />}
 
       <form action={changerStatut} className="carte" style={{ marginBottom: "1.2rem" }}>
         <input type="hidden" name="id" value={p.id} />
@@ -46,6 +47,12 @@ export default async function FicheProspect({ params }: { params: Promise<{ id: 
         </div>
       </form>
 
+      {premiere && !(sites ?? []).length && (
+        <div className="declic" role="status">
+          <div><b>Vos premières entreprises sont prêtes.</b> Voici la plus prometteuse d&apos;après son score. Prochaine étape : <b>créez sa maquette</b> en un clic, puis envoyez-lui le premier message.</div>
+          <a className="btn noir" href="#studio">Créer sa maquette ↓</a>
+        </div>
+      )}
       <div className="fiche-grille">
         <div style={{ display: "grid", gap: "1.2rem", alignContent: "start" }}>
           <div className="carte">
@@ -70,7 +77,8 @@ export default async function FicheProspect({ params }: { params: Promise<{ id: 
           </form>
         </div>
         <div style={{ display: "grid", gap: "1.2rem", alignContent: "start" }}>
-          <BoutonsStudio creeLe={(profil.cree_le as string) ?? null} prospectId={p.id} sites={sites ?? []} ia={!!PLANS[plan].studio.effortIA} restants={Math.max(0, quotas.sites_ia - conso.sites_ia)} famille={familleDepuisMetier(p.metier)} nom={p.nom} />
+          <div id="studio" className={premiere && !(sites ?? []).length ? "studio-en-avant" : undefined}><BoutonsStudio creeLe={(profil.cree_le as string) ?? null} prospectId={p.id} sites={sites ?? []} ia={!!PLANS[plan].studio.effortIA} restants={Math.max(0, quotas.sites_ia - conso.sites_ia)} famille={familleDepuisMetier(p.metier)} nom={p.nom} />
+          </div>
           <ConclureVente prospectId={p.id} docs={docs ?? []} facturation={PLANS[plan].facturation} />
           <GenerateurMessage id={p.id} bloque={p.statut === "refus" ? "Ce prospect a demandé à ne plus être contacté." : undefined} />
           <div className="carte">

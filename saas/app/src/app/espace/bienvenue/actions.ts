@@ -29,7 +29,7 @@ export async function enregistrerAccueil(form: FormData) {
   await envoyerEmail(session.user.email ?? "", "🎉 Bienvenue sur MySite : ton cockpit est prêt", {
     emoji: "🎉", titre: `Bienvenue sur MySite${prenom ? `, ${prenom}` : ""} !`,
     paragraphes: ["Ton cockpit est prêt. Voici tes 3 premiers pas pour décrocher ton premier client :"],
-    liste: ["🔎 Trouve tes premiers commerces : un clic sur le tableau de bord.", "💬 Ouvre une fiche : ton premier message est déjà rédigé pour ce commerce.", "📱 Crée une maquette de site à son nom, à lui montrer sur ton téléphone."],
+    liste: ["🔎 Tes premières entreprises arrivent sur ton tableau de bord.", "📱 Crée la maquette de site de la plus prometteuse, à son nom.", "💬 Envoie-lui le premier message, déjà rédigé pour elle."],
     bouton: { texte: "Ouvrir mon cockpit", url: urlSite("/espace") },
     note: "🎓 Ton offre Gratuite n'a pas de limite de durée et comprend les deux premiers modules de l'Académie (Démarrer et Prospecter) pour comprendre la méthode.",
   });

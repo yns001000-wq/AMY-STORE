@@ -50,7 +50,7 @@ export default async function Connexion({ searchParams }: { searchParams: Promis
             {q.erreur && <p className="alerte" role="alert">{ERREURS[q.erreur] ?? "Une erreur est survenue."}</p>}
             <form className="pile" action={inscription ? sInscrire : seConnecter}>
               <input type="hidden" name="suite" value={q.suite ?? ""} />
-              {inscription && <><input type="hidden" name="offre" value={offre ?? ""} /><input type="hidden" name="src" value={src ?? ""} /><input type="hidden" name="ref" value={parrain ? ref ?? "" : ""} /></>}
+              {inscription && <><input type="hidden" name="offre" value={offre ?? ""} /><input type="hidden" name="src" value={src ?? ""} /><input type="hidden" name="cp" value={/^\d{5}$/.test(q.cp ?? "") ? q.cp : ""} /><input type="hidden" name="ref" value={parrain ? ref ?? "" : ""} /></>}
               {parrain && <p className="note" style={{ margin: 0 }}>🎁 Invité par <b>{parrain.prenom}</b> : -20 % sur ton 1er paiement si tu t&apos;abonnes. Ton parrain verra ton prénom, l&apos;initiale de ton nom et l&apos;avancement du parrainage (jamais ton e-mail ni tes paiements). <Link href="/reglement-parrainage">Règlement</Link></p>}
               <label>E-mail<input name="email" type="email" autoComplete="email" inputMode="email" placeholder="vous@exemple.fr" required /></label>
               <label>Mot de passe<input name="mdp" type="password" autoComplete={inscription ? "new-password" : "current-password"} minLength={inscription ? 6 : undefined} placeholder={inscription ? "6 caractères minimum" : ""} required /></label>

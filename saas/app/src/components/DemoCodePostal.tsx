@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Lock, MapPin, Search } from "lucide-react";
 import type { ResultatDemo } from "@/lib/demo";
@@ -52,8 +52,16 @@ function CarteFloutee({ points }: { points: ResultatDemo["points"] }) {
 }
 
 /** Démo sans inscription : un code postal → le nombre d'entreprises à démarcher, par métier, sur une carte floutée. */
-export function DemoCodePostal() {
+export function DemoCodePostal({ source }: { source?: string } = {}) {
   const [cp, setCp] = useState("");
+  // Provenance (« ?src=tiktok », ou « ?ref=tiktok » quand ce n'est pas un code de parrainage) transmise au lien d'inscription.
+  const [src, setSrc] = useState(source ?? "");
+  useEffect(() => {
+    if (source) return;
+    const q = new URLSearchParams(window.location.search), ref = q.get("ref");
+    const v = (q.get("src") ?? q.get("utm_source") ?? (ref && !/^[A-Za-z01]{2,10}-?[2-9]{4}$/.test(ref) ? ref : "") ?? "").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 40);
+    if (v) setSrc(v);
+  }, [source]);
   const [etat, setEtat] = useState<{ charge?: boolean; erreur?: string; r?: ResultatDemo }>({});
 
   async function chercher(e: React.FormEvent) {
@@ -86,7 +94,7 @@ export function DemoCodePostal() {
             <p className="note" style={{ margin: 0 }}>Petites entreprises indépendantes et actives : restauration, métiers de bouche, bâtiment, beauté et services. Les entreprises opposées à la prospection sont exclues. Dans MySite, chaque fiche vous permet de vérifier en un clic si elle a déjà un site.</p>
             <ul className="demo-metiers">{r.parMetier.map((m) => <li key={m.id}><span>{m.nom}</span><b>{fmt(m.n)}</b></li>)}</ul>
             <CarteFloutee points={r.points} />
-            <Link className="btn p grand bloc" href={`/connexion?mode=inscription&cp=${r.codePostal}`}>Créer mon compte gratuit pour les voir <ArrowRight aria-hidden /></Link>
+            <Link className="btn p grand bloc" href={`/connexion?mode=inscription&cp=${r.codePostal}${src ? `&src=${src}` : ""}`}>Créer mon compte gratuit pour les voir <ArrowRight aria-hidden /></Link>
           </> : <p className="note" style={{ margin: 0 }}>Aucune entreprise trouvée dans le {r.codePostal} pour nos 5 grands métiers. Essayez le code postal d&apos;une ville voisine.</p>}
           <p className="note" style={{ margin: 0, fontSize: ".75rem" }}>Source : {r.source}. Chiffres du {new Date(r.le).toLocaleDateString("fr-FR")}.</p>
         </div>

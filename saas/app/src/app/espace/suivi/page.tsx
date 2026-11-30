@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { utilisateurConnecte } from "@/lib/supabase/serveur";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { ModerationAvis } from "@/components/ModerationAvis";
 import { estAdmin, statistiques, type LigneProfil } from "@/lib/croissance";
 import { statsParrainage } from "@/lib/parrainage";
 
@@ -15,11 +16,12 @@ export default async function Suivi() {
   if (!session) redirect("/connexion");
   if (!estAdmin(session.user.email)) notFound();
   const admin = supabaseAdmin();
-  const [{ data: profils }, { data: actifs }, { data: parr }, { data: recs }] = await Promise.all([
+  const [{ data: profils }, { data: actifs }, { data: parr }, { data: recs }, { data: avis }] = await Promise.all([
     admin.from("profils").select("id, plan, periode, abonnement_debut, abonnement_statut, cgu_acceptees_le, resiliation_prevue, source, cree_le").limit(20000),
     admin.from("consommation").select("user_id").gt("prospects", 0).limit(50000),
     admin.from("parrainages").select("statut, apporte_centimes").limit(50000),
     admin.from("recompenses_parrainage").select("type, statut, montant_centimes, jours").limit(50000),
+    admin.from("avis").select("id, note, texte, nom_affiche, zone, accord_publication, publie, cree_le").order("cree_le", { ascending: false }).limit(200),
   ]);
   const sp = statsParrainage(parr ?? [], recs ?? []);
   const lignes = (profils ?? []) as (LigneProfil & { id: string })[];
@@ -66,6 +68,11 @@ export default async function Suivi() {
           <tbody>{s.sources.map((x) => <tr key={x.nom}><td>{x.nom}</td><td>{x.inscrits}</td><td>{x.abonnes}</td></tr>)}</tbody>
         </table></div> : <p className="note">Aucune inscription pour l&apos;instant.</p>}
         <p className="note" style={{ marginBottom: 0 }}>Pour savoir quelle vidéo marche, mettez un lien différent dans chaque bio : <code>mysite-app.com/?src=tiktok</code>, <code>?src=instagram</code>, <code>?src=video2</code>… Aucun cookie n&apos;est utilisé.</p>
+      </section>
+      <section className="carte">
+        <h2 style={{ fontSize: "1.15rem" }}>Avis reçus</h2>
+        <p className="note">Publiez les avis qui ont un accord de publication, <b>quelle que soit leur note</b> : trier selon la note serait une pratique trompeuse. Écartez seulement les contenus illicites, injurieux ou hors sujet.</p>
+        <ModerationAvis avis={avis ?? []} />
       </section>
     </>
   );

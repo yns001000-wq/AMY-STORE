@@ -7,12 +7,13 @@ export function BoutonRecherche({ desactive, auto, limite }: { desactive?: boole
   const router = useRouter();
   const [etat, setEtat] = useState<{ charge: boolean; message?: string }>({ charge: false });
   async function lancer() {
-    setEtat({ charge: true, message: "Recherche dans la base Sirene…" });
+    setEtat({ charge: true, message: auto ? "MySite cherche vos premières entreprises dans le registre officiel…" : "Recherche dans la base Sirene…" });
     try {
       const r = await fetch("/api/prospects/rechercher", { method: "POST" });
       const d = await r.json();
       if (r.status === 402) { router.push(`/espace/limite?type=${d.type ?? "prospects"}`); return; } // limite atteinte : page dédiée
       else if (!r.ok) setEtat({ charge: false, message: d.erreur ?? "La recherche n'a pas abouti. Réessayez dans un instant." });
+      else if (auto && d.meilleur) { router.replace(`/espace/prospects/${d.meilleur}?premiere=1`); } // 1re recherche : direction la plus prometteuse
       else { setEtat({ charge: false, message: d.ajoutes ? `${d.ajoutes} nouveaux prospects ajoutés.` : d.message }); if (auto) router.replace("/espace"); router.refresh(); }
     } catch { setEtat({ charge: false, message: "Connexion impossible. Réessayez." }); }
   }

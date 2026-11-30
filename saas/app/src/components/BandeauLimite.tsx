@@ -2,7 +2,7 @@ import Link from "next/link";
 import { etatLimites } from "@/lib/quotas";
 import { libelleRemise, prochaineRemiseAZero } from "@/lib/limites";
 
-const NOMS = { prospects: "commerces", messages_ia: "messages", sites_ia: "sites sur mesure", retouches_ia: "retouches" } as const;
+const NOMS = { prospects: "entreprises", messages_ia: "messages", sites_ia: "sites sur mesure", retouches_ia: "retouches" } as const;
 
 /** Bandeau discret quand une limite du mois est atteinte : l'information, la date de remise à zéro, et où voir la suite. */
 export async function BandeauLimite({ userId }: { userId: string }) {

@@ -77,7 +77,7 @@ export function titreLimite(type: TypeLimite, plan: PlanId, mois: string): strin
   const q = PLANS[plan].quotas;
   switch (type) {
     case "mois": return `Votre mois gratuit de ${mois} est bien rempli 🎉`;
-    case "prospects": return `Vos ${q.prospects.toLocaleString("fr-FR")} commerces de ${mois} sont trouvés`;
+    case "prospects": return `Vos ${q.prospects.toLocaleString("fr-FR")} entreprises de ${mois} sont trouvées`;
     case "messages_ia": return `Vos ${q.messages_ia.toLocaleString("fr-FR")} messages de ${mois} sont rédigés`;
     case "sites_ia": return `Vos ${q.sites_ia} sites sur mesure de ${mois} sont créés`;
     case "retouches_ia": return `Vos ${q.retouches_ia} retouches de ${mois} sont utilisées`;
