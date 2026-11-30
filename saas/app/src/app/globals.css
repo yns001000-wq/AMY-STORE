@@ -1059,3 +1059,50 @@ details.comparatif[open]>summary .note{display:none}
 .bienvenue-offre .cr-chiffres b{background:rgba(255,255,255,.1);color:#fff}
 .bienvenue-offre .cr-chiffres i{color:#a9aec6}
 .bienvenue-offre .btn.noir{background:#fff;color:var(--encre);border-color:#fff}
+
+/* ===== Mon abonnement : offre actuelle + une recommandation (30/11/2026) ===== */
+.abo-grille{display:grid;gap:1.2rem;grid-template-columns:minmax(0,1fr);margin-bottom:1.6rem}
+@media (min-width:62rem){.abo-grille{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.abo-sur{margin:0 0 .3rem;font:700 .72rem/1 var(--ui);letter-spacing:.08em;text-transform:uppercase;color:var(--doux)}
+.abo-actuelle{display:grid;gap:.9rem}
+.abo-tete{display:flex;justify-content:space-between;align-items:flex-end;gap:1rem;flex-wrap:wrap}
+.abo-tete h2{margin:0;font-size:1.6rem}
+.abo-prix{margin:0;color:var(--doux);font-size:.9rem}
+.abo-prix b{font:800 1.6rem/1 var(--titre);color:var(--encre)}
+.abo-compteurs{list-style:none;margin:0;padding:0;display:grid;gap:.85rem}
+.abo-compteur-ligne{display:flex;justify-content:space-between;gap:.6rem;font-size:.92rem;margin-bottom:.35rem}
+.abo-compteur-ligne b{font-variant-numeric:tabular-nums;color:var(--encre)}
+.abo-compteur .jauge{height:8px}
+.abo-compteur.ok .jauge i{background:var(--encre)}
+.abo-compteur.haut .jauge i{background:var(--orange)}
+.abo-compteur.plein .jauge i{background:#dc2626}
+.abo-compteur.plein .abo-compteur-ligne b{color:#dc2626}
+.abo-compteur.verrou .abo-compteur-ligne{color:var(--doux);margin:0}
+.abo-compteur.verrou .abo-compteur-ligne b{color:var(--doux);font-weight:600}
+.abo-reco{display:grid;gap:.8rem;padding:1.5rem;border-radius:20px;background:var(--encre);color:#e9ebf5}
+.abo-reco .abo-sur{color:#fdba74}
+.abo-reco h2{margin:0;color:#fff;font-size:1.6rem}
+.abo-pourquoi{margin:0;color:#fff;font-weight:600}
+.abo-reco ul{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+.abo-reco li{display:flex;gap:.55rem;align-items:flex-start;color:#e9ebf5;font-size:.95rem}
+.abo-reco li svg{flex:none;width:1rem;height:1rem;margin-top:.22rem;color:#fff}
+.abo-reco .note,.abo-reco .case span{color:#a9aec6}
+.abo-reco .note a{color:#fff}
+.abo-reco .btn.noir{background:#fff;color:var(--encre);border-color:#fff}
+.abo-reco .compte-rebours{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)}
+.abo-reco .cr-titre,.abo-reco .cr-titre b{color:#e9ebf5}
+.abo-reco .cr-chiffres b{background:rgba(255,255,255,.1);color:#fff}
+.abo-reco .cr-chiffres i{color:#a9aec6}
+.abo-reco-vide h2{font-size:1.3rem;margin:0 0 .4rem}
+.choix-periode{display:grid;gap:.5rem;grid-template-columns:1fr 1fr;margin-bottom:.8rem}
+.choix-periode label{display:grid;gap:.15rem;padding:.75rem .85rem;border-radius:14px;border:1px solid rgba(255,255,255,.18);cursor:pointer}
+.choix-periode label.actif{border-color:#fff;background:rgba(255,255,255,.08)}
+.choix-periode input{position:absolute;opacity:0;pointer-events:none}
+.choix-periode b{font:800 1.3rem/1 var(--titre);color:#fff}
+.choix-periode span{color:#e9ebf5;font-size:.88rem}
+.choix-periode small{color:#a9aec6;font-size:.75rem}
+@media (max-width:30rem){.choix-periode{grid-template-columns:1fr}}
+.abo-toutes{margin-top:1.6rem}
+.abo-toutes>summary{cursor:pointer;list-style:none;text-align:center;padding:1rem;border:1px dashed var(--ligne);border-radius:14px;font-weight:700;color:var(--encre)}
+.abo-toutes>summary::-webkit-details-marker{display:none}
+.abo-toutes[open]>summary{margin-bottom:1.2rem}

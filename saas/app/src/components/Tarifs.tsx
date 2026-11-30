@@ -72,7 +72,7 @@ function Comparatif() {
 }
 
 /** Bouton de chaque offre : lien d'inscription (site public) ou formulaire de paiement Stripe (espace connecté). */
-function Action({ id, periode, mode, particulier, abonne, refCode, remise, enAvant }: { id: PlanId; periode: Periode; mode: "inscription" | "abonnement"; particulier?: boolean; abonne?: boolean; refCode?: string; remise?: boolean; enAvant?: boolean }) {
+export function Action({ id, periode, mode, particulier, abonne, refCode, remise, enAvant }: { id: PlanId; periode: Periode; mode: "inscription" | "abonnement"; particulier?: boolean; abonne?: boolean; refCode?: string; remise?: boolean; enAvant?: boolean }) {
   const p = enAvant ? " noir" : "";
   if (mode === "inscription") return <Link className={`btn bloc${p}`} href={`/connexion?mode=inscription${id === "gratuit" ? "" : `&offre=${id}`}${refCode ? `&ref=${encodeURIComponent(refCode)}` : ""}`}>{id === "gratuit" ? "Commencer gratuitement" : `Choisir ${PLANS[id].nom}`}</Link>;
   if (id === "gratuit" || abonne) return null;

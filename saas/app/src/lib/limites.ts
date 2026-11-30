@@ -49,7 +49,7 @@ export function prixParJour(prixMensuel: number): string {
 }
 
 const LIB: Record<TypeQuota, [string, string]> = {
-  prospects: ["commerce", "commerces trouvés"], messages_ia: ["message", "messages rédigés par l'IA"],
+  prospects: ["entreprise", "entreprises trouvées"], messages_ia: ["message", "messages rédigés par l'IA"],
   sites_ia: ["site sur mesure", "sites sur mesure par l'IA"], retouches_ia: ["retouche", "retouches par l'IA"],
 };
 

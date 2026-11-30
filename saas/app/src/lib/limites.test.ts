@@ -25,7 +25,7 @@ describe("limites des offres", () => {
     expect(OFFRE_SUIVANTE.ultra).toBeUndefined();
     const a = argumentsOffre("gratuit", "pro", "messages_ia");
     expect(a[0]).toBe(`${PLANS.pro.quotas.messages_ia} messages rédigés par l'IA par mois au lieu de ${PLANS.gratuit.quotas.messages_ia}`);
-    expect(a.join(" ")).toContain(`${PLANS.pro.quotas.prospects} commerces trouvés par mois au lieu de ${PLANS.gratuit.quotas.prospects}`);
+    expect(a.join(" ")).toContain(`${PLANS.pro.quotas.prospects} entreprises trouvées par mois au lieu de ${PLANS.gratuit.quotas.prospects}`);
   });
   it("affiche un prix par jour toujours vrai", () => {
     expect(prixParJour(29)).toBe("moins de 1 € par jour");
