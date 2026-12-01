@@ -144,3 +144,7 @@ Ce document est la mémoire complète du projet. Il est fait pour être ajouté 
 - Carte « Offre de bienvenue » (OffreBienvenue.tsx) en haut du tableau de bord (offre Gratuite, tant que la fenêtre est ouverte) ; compte à rebours personnel (CompteRebours fin=...).
 - Pas de prix barré (L112-1-1 : référence = prix le plus bas des 30 jours précédents) : « 29 € puis 35 € pour les nouveaux abonnés ».
 - CGV article 2 : clause « Offre de bienvenue ». Offres redessinées (cartes sobres, Pro en carte sombre).
+
+## Avis et marketing (01/12/2026)
+- Migration 0011 (table avis) appliquée avec accord. Formulaire après la 1re maquette ; publication par l'éditrice dans Suivi des ventes (jamais selon la note) ; accueil : 3 avis publiés max + mention L111-7-2 ; CGU 10 bis.
+- Page /tiktok (src=tiktok), configuration courte (cp → département), 1re recherche → fiche la plus prometteuse (?premiere=1), parrainage après 1re maquette, bande Confiance.
